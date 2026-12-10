@@ -1,0 +1,20 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="JSONPlaceholder Posts API Automation Suite" verbose="1">
+
+    <listeners>
+        <listener class-name="com.ajaib.api.listeners.RetryListener"/>
+    </listeners>
+
+    <test name="Live Posts API Tests">
+        <classes>
+            <class name="com.ajaib.api.tests.PostsApiTest"/>
+        </classes>
+    </test>
+
+    <test name="Negative and Edge Case Tests">
+        <classes>
+            <class name="com.ajaib.api.tests.PostsEdgeCaseTest"/>
+        </classes>
+    </test>
+
+</suite>
