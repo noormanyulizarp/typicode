@@ -54,14 +54,14 @@ Verified against `GET https://jsonplaceholder.typicode.com/posts` and `GET https
 
 ```mermaid
 flowchart LR
-    API["GET /posts &amp; GET /posts?userId=1"] --> SCHEMA["JSON Syntax &amp; Schema Gate"]
-    SCHEMA --> POJO["Strict Parse List&lt;Post&gt;"]
-    POJO --> TC1["TC-01: Required Fields &amp; Non-Empty Contract"]
+    API["GET /posts and GET /posts?userId=1"] --> SCHEMA["JSON Syntax and Schema Gate"]
+    SCHEMA --> POJO["Strict Parse List of Post"]
+    POJO --> TC1["TC-01: Required Fields and Non-Empty Contract"]
     POJO --> TC2["TC-02: Duplication Check (userId = 1)"]
     POJO --> TC3["TC-03: Exact 10 Posts per User"]
     POJO --> TC4["TC-04: Minimum 10 Distinct Users"]
     API --> TC5["TC-05: Strict JSON Schema Validation"]
-    DP["Edge-Case Payloads (@DataProvider)"] --> TC6["TC-06: Empty/Null/Malformed, Rule &amp; Retry Edge Cases"]
+    DP["Edge-Case Payloads (@DataProvider)"] --> TC6["TC-06: Empty/Null/Malformed, Rule and Retry Edge Cases"]
 ```
 
 ### TC-01: Verify Response Contract & Required Non-Empty Fields
@@ -73,10 +73,10 @@ flowchart LR
   3. Raw response body is non-null, non-blank, and parses cleanly via strict `PostsClient` parser.
   4. Response list is non-empty (`posts.size() > 0`).
   5. For every `Post` at index `i` (evaluated via `SoftAssert` in `PostsAssertions`):
-     - `userId != null && userId > 0`
-     - `id != null && id > 0`
-     - `title != null && !title.trim().isEmpty()`
-     - `body != null && !body.trim().isEmpty()`
+     - `userId != null && userId >= 1`
+     - `id != null && id >= 1`
+     - `title != null && !title.isBlank()`
+     - `body != null && !body.isBlank()`
 
 ---
 
@@ -87,7 +87,7 @@ flowchart LR
   1. Fetch all posts via `PostsClient#getAllPosts()` and validate global `id` uniqueness and `userId = 1` duplication rules.
   2. Cross-check against `PostsClient#getPostsByUserId(1)` (verify HTTP `200`, all returned items belong to `userId = 1`, and records match the filtered slice from `GET /posts`).
 - **Assertions (via `SoftAssert` in `PostsAssertions`):**
-  1. Filtered list for `userId = 1` is non-empty and appears multiple times (`size > 1`).
+  1. Filtered list for `userId = 1` is non-empty and appears multiple times (`size >= 2`).
   2. **Unique `id`s:** Zero duplicate `id` values among `userId = 1` posts (and globally across `/posts`).
   3. **Unique `title`s:** Zero duplicate `title` values among `userId = 1` posts.
   4. **Unique `body` values:** Zero duplicate `body` values among `userId = 1` posts.
@@ -179,6 +179,11 @@ flowchart LR
 ├── pom.xml
 ├── README.md
 ├── SPEC.md
+├── docs/
+│   ├── REVIEWER_SPEC.md                    # Supervisor / Architect governance spec & improvement audit
+│   └── images/
+│       ├── workflow-supervisor-implementor-step1.jpg
+│       └── workflow-supervisor-implementor-step2.jpg
 └── src/
     ├── main/java/com/ajaib/api/
     │   ├── config/
@@ -220,3 +225,5 @@ flowchart LR
    mvn test -Dgroups=edge-case   # 28 offline negative & edge-case tests
    ```
 3. Confirm all `33` tests pass (`0` failures, `0` errors, `0` skipped) and inspect TestNG reports at `target/surefire-reports/index.html`.
+
+> For Reviewer / Architect guardrails (zero wildcard imports, zero magic literals, zero explicit waits, reusable helper inventory, and review audit history), see [docs/REVIEWER_SPEC.md](docs/REVIEWER_SPEC.md).

@@ -27,6 +27,7 @@ ajaib/
 ├── README.md                                               # Base knowledge & execution guide (this file)
 ├── SPEC.md                                                 # Approved API automation test specification
 ├── docs/
+│   ├── REVIEWER_SPEC.md                                    # Supervisor / Architect review spec & improvement audit
 │   └── images/
 │       ├── workflow-supervisor-implementor-step1.jpg       # Phase 1: Supervisor & Implementor spec review
 │       └── workflow-supervisor-implementor-step2.jpg       # Phase 2: Post-implementation review & test execution
