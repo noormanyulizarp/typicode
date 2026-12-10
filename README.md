@@ -25,6 +25,10 @@ ajaib/
 ├── .gitignore                                              # Excludes target/, test-output/, IDE & macOS files
 ├── pom.xml                                                 # Maven config, pinned deps, Surefire -> testng.xml
 ├── README.md                                               # Base knowledge & execution guide (this file)
+├── SPEC.md                                                 # Approved API automation test specification
+├── docs/
+│   └── images/
+│       └── workflow-supervisor-implementor-step1.jpg       # Supervisor & Implementor spec review screenshot
 └── src/
     ├── main/java/com/ajaib/api/
     │   ├── config/ApiConfig.java                           # Base URI (-Dbase.uri), HTTP timeouts, fresh RequestSpec factory
@@ -156,3 +160,20 @@ Runs directly against `PostsClient.parsePostsStrict(...)`, `posts-schema.json`, 
 ## 8. Troubleshooting
 
 - **Benign JDK 24 / SLF4J console notices:** On OpenJDK 24, Maven Guice/Guava print `sun.misc.Unsafe` deprecation warnings, and `slf4j-simple:2.0.17` with RestAssured's transitive SLF4J 1.x bridge prints a `StaticLoggerBinder` notice. Neither affects test execution (`BUILD SUCCESS`).
+
+---
+
+## 9. Multi-Agent Development Workflow (Supervisor & Implementor Strategy)
+
+This project was built using a **Supervisor + Implementor** dual-harness strategy designed to **prevent context drift** across specification, implementation, and verification:
+
+- **Supervisor / Architect Harness (Reviewer — Left):** Acts as the architecture and domain-knowledge reviewer. Before any code is written, it audits the specification (`SPEC.md`) for structural flaws, edge-case gaps, schema strictness, and runtime compatibility issues. After implementation, it reviews the resulting code again against the spec.
+- **Implementor Agent (Builder / Test Engineer — Right):** Owns drafting/updating `SPEC.md`, implementing the framework strictly according to the approved architecture, and executing the Maven/TestNG test suite.
+- **Spec-Anchored Turn-by-Turn Loop:** Communication between both harnesses is anchored to `SPEC.md` as the shared contract (`Spec Draft → Supervisor Review → Implementor Revision & Build → Supervisor Post-Implementation Review`). While this turn-by-turn loop can be fully automated for faster iteration, this repository demonstrates a real turn-by-turn execution example.
+
+### Phase 1 — Spec Review & Alignment (Supervisor vs. Implementor)
+
+![Supervisor and Implementor Spec Review](docs/images/workflow-supervisor-implementor-step1.jpg)
+
+> **Left:** Supervisor / Architect harness reviewing `SPEC.md` and surfacing architectural, schema, coercion, and edge-case gaps.  
+> **Right:** Implementor (Test Engineer) harness incorporating the feedback while strictly preserving the approved project structure.
